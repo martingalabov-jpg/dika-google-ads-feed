@@ -18,6 +18,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pillow==11.3.0
+      - name: Trust the issuer certs images.dika.com does not send
+        # Its server omits the Sectigo intermediate since the 2026-12-07 cert renewal,
+        # so curl and Python here fail with "unable to get local issuer certificate".
+        run: |
+          bash fetch_missing_issuers.sh images.dika.com issuers
+          sudo cp issuers/*.crt /usr/local/share/ca-certificates/ 2>/dev/null || true
+          sudo update-ca-certificates
+          rm -rf issuers
       - name: Download the Meta catalogues
         run: |
           get() {
