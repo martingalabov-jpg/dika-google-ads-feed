@@ -53,7 +53,7 @@ files. The Google Ads feeds above are not changed by this.
 
 | Market | Criteo | Feed (raw URL for Criteo's scheduled fetch) |
 |---|---|---|
-| FR, dika.com, EUR | advertiser `117788`, OneTag account `123572` | `https://raw.githubusercontent.com/martingalabov-jpg/dika-google-ads-feed/main/dika-fr-criteo-feed.tsv` |
+| FR, dika.com, EUR | DIKA FR: advertiser `127357`, OneTag account `133580` (feed "DiKa FR - GitHub feed", item_group_id mapped) | `https://raw.githubusercontent.com/martingalabov-jpg/dika-google-ads-feed/main/dika-fr-criteo-feed.tsv` |
 
 - It is the Merchant Center feed, with Google attribute names, which Criteo reads. One change: `image_link` is the repo's 800x800 JPG, because Criteo takes PNG, JPEG and GIF only.
 - `id` = the Meta size id. It is the same value the site pushes in `ecommerce.items[].item_id`, which the GTM Criteo tags in GTM-NX95W7WP send as `item`.
