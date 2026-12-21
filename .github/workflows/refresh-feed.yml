@@ -1,4 +1,4 @@
-name: Refresh DiKa Google Ads + Merchant Center feeds
+name: Refresh DiKa Google Ads + Merchant Center + Criteo feeds
 on:
   schedule:
     - cron: "15 */6 * * *"   # every 6 h at :15 UTC (00/06/12/18); GitHub often starts scheduled runs late
@@ -13,8 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # v7 of both run on Node 24 (v4/v5 targeted Node 20, which GitHub now flags as deprecated on every run)
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install --quiet pillow==11.3.0
@@ -44,13 +45,15 @@ jobs:
           python build_merchant_feed.py fr source-fr.csv dika-fr-merchant-feed.tsv
       - name: Prune images no feed uses
         run: python prune_images.py dika-ro-google-ads-feed.csv dika-fr-google-ads-feed.csv
+      - name: Build Criteo feed for Dika FR (Merchant feed with the repo JPGs; Criteo takes no WebP)
+        run: python build_criteo_feed.py dika-fr-merchant-feed.tsv dika-fr-criteo-feed.tsv 150
       - name: Record run (keeps the schedule alive; GitHub pauses scheduled jobs after 60 days without commits)
         run: date -u +"%Y-%m-%dT%H:%M:%SZ" > last_run.txt
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A images dika-ro-google-ads-feed.csv dika-fr-google-ads-feed.csv dika-ro-merchant-feed.tsv dika-fr-merchant-feed.tsv last_run.txt
+          git add -A images dika-ro-google-ads-feed.csv dika-fr-google-ads-feed.csv dika-ro-merchant-feed.tsv dika-fr-merchant-feed.tsv dika-fr-criteo-feed.tsv last_run.txt
           git commit -m "Refresh feeds $(date -u +'%F %H:%M UTC')" || echo "nothing to commit"
           git pull --rebase -X theirs origin main
           git push
